@@ -17,9 +17,9 @@ Abra `js/config.js` e edite a lista `PARTICIPANTES`:
 
 ```javascript
 const PARTICIPANTES = [
-  "Ana",
-  "Bruno",
-  "Carla",
+  "Fernanda",
+  "Alex",
+  "Sara",
 ];
 ```
 

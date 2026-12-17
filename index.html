@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorteia Aí • Amigo Secreto</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topo">
+    <h1>🎁 Sorteia Aí</h1>
+    <p id="progresso"></p>
+  </header>
+
+  <main class="container">
+
+    <section id="tela-lista" class="card">
+      <h2>Quem é você?</h2>
+      <div id="grade" class="grade"></div>
+    </section>
+
+    <section id="tela-confirmar" class="card" hidden>
+      <h2>Você é <span id="nome-confirmar"></span>?</h2>
+      <p class="dica">Confirme só se for você, para ninguém mais ver.</p>
+      <div class="linha-botoes">
+        <button id="btn-sim" class="btn principal">Sim, sou eu</button>
+        <button id="btn-voltar" class="btn secundario">Voltar</button>
+      </div>
+    </section>
+
+    <section id="tela-revelar" class="card revelacao" hidden>
+      <p id="texto-revelar"></p>
+      <h2 id="nome-amigo" class="amigo"></h2>
+      <p class="dica">Guarde segredo! Toque abaixo para esconder e passar o celular.</p>
+      <button id="btn-ocultar" class="btn principal">Ocultar e passar</button>
+    </section>
+
+    <p id="aviso-fim" class="aviso" hidden>🎄 Todos já tiraram! Boas festas!</p>
+
+    <div class="linha-botoes">
+      <button id="btn-refazer" class="btn perigo">Refazer sorteio</button>
+    </div>
+  </main>
+
+  
+ <script src="js/config.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/sorteio.js"></script>
+<script src="js/telas.js"></script>
+<script src="js/acoes/listar.js"></script>
+<script src="js/acoes/confirmar.js"></script>
+<script src="js/acoes/revelar.js"></script>
+<script src="js/acoes/refazer.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

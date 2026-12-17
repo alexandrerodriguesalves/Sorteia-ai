@@ -1,0 +1,2 @@
+desenharGrade();
+mostrarTela(telaLista);

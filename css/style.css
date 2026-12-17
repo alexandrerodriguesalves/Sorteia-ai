@@ -1,0 +1,160 @@
+:root {
+  --verde: #165b33;
+  --verde-escuro: #0b3d20;
+  --vermelho: #b3141f;
+  --vermelho-escuro: #7f0d16;
+  --dourado: #f8b229;
+  --dourado-claro: #fde7a6;
+  --creme: #fff8e7;
+  --branco: #ffffff;
+  --texto: #2b2b2b;
+  --cinza: #6b5b4b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--branco);
+  background: linear-gradient(160deg, var(--verde-escuro), var(--verde) 60%, var(--verde-escuro));
+}
+
+.topo {
+  background: var(--vermelho);
+  color: var(--branco);
+  text-align: center;
+  padding: 24px 16px;
+  border-bottom: 6px solid var(--dourado);
+}
+
+.topo h1 {
+  margin: 0 0 4px;
+  font-size: 1.8rem;
+}
+
+.topo p {
+  margin: 0;
+  opacity: 0.95;
+}
+
+.container {
+  max-width: 520px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: var(--creme);
+  border: 3px solid var(--dourado);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  color: var(--texto);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: var(--verde-escuro);
+  font-size: 1.3rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.principal {
+  background: var(--vermelho);
+  color: var(--branco);
+}
+
+.secundario {
+  background: #e8dcc4;
+  color: var(--texto);
+}
+
+.perigo {
+  background: var(--dourado);
+  color: var(--verde-escuro);
+}
+
+.perigo.confirmar {
+  background: var(--vermelho-escuro);
+  color: var(--branco);
+}
+
+.linha-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.linha-botoes .btn {
+  flex: 1;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.btn-nome {
+  padding: 14px;
+  background: var(--branco);
+  border: 2px solid var(--vermelho);
+  border-radius: 12px;
+  color: var(--verde-escuro);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-nome.ja-tirou {
+  background: #d9efe0;
+  border-color: var(--verde);
+}
+
+.revelacao {
+  text-align: center;
+}
+
+.amigo {
+  margin: 12px 0;
+  font-size: 2.2rem;
+  color: var(--vermelho);
+  word-break: break-word;
+}
+
+.dica {
+  color: var(--cinza);
+  font-size: 0.9rem;
+}
+
+.aviso {
+  padding: 16px;
+  text-align: center;
+  background: var(--dourado);
+  border-radius: 12px;
+  color: var(--verde-escuro);
+  font-weight: bold;
+}

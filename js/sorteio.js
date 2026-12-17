@@ -1,4 +1,3 @@
-
 function contarQuemTirou() {
   let total = 0;
 
@@ -8,7 +7,6 @@ function contarQuemTirou() {
 
   return total;
 }
-
 
 function jaFoiTirado(nome) {
   for (const quem in estado.pares) {
@@ -20,7 +18,6 @@ function jaFoiTirado(nome) {
   return false;
 }
 
-
 function jaTirou(nome) {
   if (estado.pares[nome] === undefined) {
     return false;
@@ -28,7 +25,6 @@ function jaTirou(nome) {
 
   return true;
 }
-
 
 function sorteioContinuaPossivel(quem, escolhido) {
   const faltamTirar = [];
@@ -55,7 +51,21 @@ function sorteioContinuaPossivel(quem, escolhido) {
   return true;
 }
 
+function podeTirar(quem, escolhido) {
+  if (RESTRICOES[quem] === undefined) {
+    return true;
+  }
 
+  const bloqueados = RESTRICOES[quem];
+
+  for (let i = 0; i < bloqueados.length; i++) {
+    if (bloqueados[i] === escolhido) {
+      return false;
+    }
+  }
+
+  return true;
+}
 function escolherAmigo(quem) {
   const candidatos = [];
 
@@ -65,7 +75,8 @@ function escolherAmigo(quem) {
     if (
       nome !== quem &&
       !jaFoiTirado(nome) &&
-      sorteioContinuaPossivel(quem, nome)
+      sorteioContinuaPossivel(quem, nome) &&
+      podeTirar(quem, nome)
     ) {
       candidatos.push(nome);
     }

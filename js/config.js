@@ -10,5 +10,8 @@ const PARTICIPANTES = [
   "Raylane", 
   "Luisa"
 ];
+const RESTRICOES = {
+  Emerson: ["Alex"],
+};
 
 const CHAVE = "sorteia-ai-estado";

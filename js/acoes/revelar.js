@@ -1,4 +1,11 @@
 import { solicitarRevelacao } from "../armazenamento.js";
+import {
+  mostrarTela,
+  telaRevelar,
+  telaLista,
+  setPessoaAtual,
+} from "../telas.js";
+import { desenharGrade } from "./listar.js";
 
 const textoRevelar = document.getElementById("texto-revelar");
 const nomeAmigo = document.getElementById("nome-amigo");
@@ -24,10 +31,7 @@ function pedirPin(protegido) {
 export function mostrarRevelacao(nomeParticipante, amigoSecreto) {
   textoRevelar.textContent = nomeParticipante + ", seu amigo secreto é:";
   nomeAmigo.textContent = amigoSecreto;
-
-  if (typeof mostrarTela === "function" && typeof telaRevelar !== "undefined") {
-    mostrarTela(telaRevelar);
-  }
+  mostrarTela(telaRevelar);
 }
 
 export async function revelarAmigoSecreto(participante) {
@@ -49,14 +53,10 @@ export async function revelarAmigoSecreto(participante) {
 
 if (btnOcultar) {
   btnOcultar.addEventListener("click", function () {
+    setPessoaAtual("");
     nomeAmigo.textContent = "";
     textoRevelar.textContent = "";
-
-    if (typeof desenharGrade === "function") {
-      desenharGrade();
-    }
-    if (typeof mostrarTela === "function" && typeof telaLista !== "undefined") {
-      mostrarTela(telaLista);
-    }
+    desenharGrade();
+    mostrarTela(telaLista);
   });
 }

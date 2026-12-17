@@ -1,5 +1,6 @@
 import { estado } from "../armazenamento.js";
 import { revelarAmigoSecreto } from "./revelar.js";
+import { setPessoaAtual, mostrarTela, telaConfirmar } from "../telas.js";
 
 const grade = document.getElementById("grade");
 const progresso = document.getElementById("progresso");
@@ -47,9 +48,7 @@ grade.addEventListener("click", async function (evento) {
   if (!botao) return;
 
   const nome = botao.dataset.nome;
-  if (typeof pessoaAtual !== "undefined") {
-    pessoaAtual = nome;
-  }
+  setPessoaAtual(nome);
 
   if (jaTirou(nome)) {
     await revelarAmigoSecreto({
@@ -60,10 +59,5 @@ grade.addEventListener("click", async function (evento) {
   }
 
   nomeConfirmar.textContent = nome;
-  if (
-    typeof mostrarTela === "function" &&
-    typeof telaConfirmar !== "undefined"
-  ) {
-    mostrarTela(telaConfirmar);
-  }
+  mostrarTela(telaConfirmar);
 });

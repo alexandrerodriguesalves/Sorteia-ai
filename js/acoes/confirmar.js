@@ -1,5 +1,11 @@
 import { estado, sortearNoServidor } from "../armazenamento.js";
-import { mostrarRevelacao } from "./revelar.js";
+import { mostrarRevelacao, revelarAmigoSecreto } from "./revelar.js";
+import {
+  getPessoaAtual,
+  setPessoaAtual,
+  mostrarTela,
+  telaLista,
+} from "../telas.js";
 
 const btnSim = document.getElementById("btn-sim");
 const btnVoltar = document.getElementById("btn-voltar");
@@ -22,30 +28,34 @@ function pedirPin(protegido) {
 }
 
 btnSim.addEventListener("click", async function () {
+  const pessoaAtual = getPessoaAtual();
+  if (!pessoaAtual) return;
+
   const jaSorteou = Boolean(estado.jaSorteou?.[pessoaAtual]);
+  const protegido = Boolean(estado.protegido?.[pessoaAtual]);
 
-  if (!jaSorteou) {
-    const protegido = Boolean(estado.protegido?.[pessoaAtual]);
-    const pin = pedirPin(protegido);
-    if (!pin) return;
-
-    const resultado = await sortearNoServidor(pessoaAtual, pin);
-
-    if (resultado.erro) {
-      alert(resultado.erro);
-      return;
-    }
-
-    mostrarRevelacao(pessoaAtual, resultado.amigo);
+  if (jaSorteou) {
+    await revelarAmigoSecreto({
+      nome: pessoaAtual,
+      protegido,
+    });
     return;
   }
 
-  mostrarRevelacao(pessoaAtual);
+  const pin = pedirPin(protegido);
+  if (!pin) return;
+
+  const resultado = await sortearNoServidor(pessoaAtual, pin);
+
+  if (resultado.erro) {
+    alert(resultado.erro);
+    return;
+  }
+
+  mostrarRevelacao(pessoaAtual, resultado.amigo);
 });
 
 btnVoltar.addEventListener("click", function () {
-  pessoaAtual = "";
-  if (typeof mostrarTela === "function" && typeof telaLista !== "undefined") {
-    mostrarTela(telaLista);
-  }
+  setPessoaAtual("");
+  mostrarTela(telaLista);
 });

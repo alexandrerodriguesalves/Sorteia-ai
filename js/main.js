@@ -1,12 +1,9 @@
+import { carregarEstado } from "./armazenamento.js";
+import { desenharGrade } from "./acoes/listar.js";
 
 async function iniciar() {
-  try {
-    await carregarEstado();
-    desenharGrade();
-    mostrarTela(telaLista);
-  } catch (erro) {
-    alert("Não foi possível carregar. Atualize a página.");
-  }
+  await carregarEstado();
+  desenharGrade();
 }
 
 iniciar();

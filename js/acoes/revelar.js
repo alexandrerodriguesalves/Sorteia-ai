@@ -4,7 +4,7 @@ const btnOcultar = document.getElementById("btn-ocultar");
 
 function mostrarRevelacao() {
   textoRevelar.textContent = pessoaAtual + ", seu amigo secreto é:";
-  nomeAmigo.textContent = estado.pares[pessoaAtual];
+  nomeAmigo.textContent = estado.amigos[pessoaAtual];
   mostrarTela(telaRevelar);
 }
 

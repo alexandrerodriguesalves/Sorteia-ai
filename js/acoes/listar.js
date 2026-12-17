@@ -3,11 +3,12 @@ const progresso = document.getElementById("progresso");
 const avisoFim = document.getElementById("aviso-fim");
 const nomeConfirmar = document.getElementById("nome-confirmar");
 
+
 function desenharGrade() {
   grade.innerHTML = "";
 
-  for (let i = 0; i < PARTICIPANTES.length; i++) {
-    const nome = PARTICIPANTES[i];
+  for (let i = 0; i < estado.participantes.length; i++) {
+    const nome = estado.participantes[i];
     const botao = document.createElement("button");
 
     botao.className = "btn-nome";
@@ -23,14 +24,16 @@ function desenharGrade() {
   }
 
   const total = contarQuemTirou();
-  progresso.textContent = total + " de " + PARTICIPANTES.length + " já tiraram";
+  progresso.textContent =
+    total + " de " + estado.participantes.length + " já tiraram";
 
-  if (total === PARTICIPANTES.length) {
+  if (total === estado.participantes.length) {
     avisoFim.hidden = false;
   } else {
     avisoFim.hidden = true;
   }
 }
+
 
 grade.addEventListener("click", function (evento) {
   const nome = evento.target.dataset.nome;

@@ -1,21 +1,29 @@
 
-function carregarEstado() {
-  const listaAtual = PARTICIPANTES.join("|");
-  const salvo = localStorage.getItem(CHAVE);
+let estado = { participantes: [], amigos: {} };
 
-  if (salvo !== null) {
-    const dados = JSON.parse(salvo);
-
-    if (dados.lista === listaAtual) {
-      return dados;
-    }
-  }
-
-  return { lista: listaAtual, pares: {} };
+async function carregarEstado() {
+  const resposta = await fetch("/api/estado");
+  estado = await resposta.json();
 }
 
-let estado = carregarEstado();
 
-function salvarEstado() {
-  localStorage.setItem(CHAVE, JSON.stringify(estado));
+async function sortearNoServidor(quem) {
+  const resposta = await fetch("/api/sortear", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quem: quem }),
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    return { erro: dados.erro };
+  }
+
+  return { amigo: dados.amigo };
+}
+
+
+async function refazerNoServidor() {
+  await fetch("/api/refazer", { method: "POST" });
 }

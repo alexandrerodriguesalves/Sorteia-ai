@@ -11,7 +11,7 @@ function cancelarRefazer() {
 }
 
 
-btnRefazer.addEventListener("click", function () {
+btnRefazer.addEventListener("click", async function () {
   if (aguardandoConfirmacao === false) {
     aguardandoConfirmacao = true;
     btnRefazer.textContent = "Toque de novo para apagar";
@@ -21,8 +21,8 @@ btnRefazer.addEventListener("click", function () {
   }
 
   cancelarRefazer();
-  estado = { lista: PARTICIPANTES.join("|"), pares: {} };
-  salvarEstado();
+  await refazerNoServidor();
+  await carregarEstado();
   desenharGrade();
   mostrarTela(telaLista);
 });

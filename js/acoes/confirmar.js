@@ -1,22 +1,21 @@
 const btnSim = document.getElementById("btn-sim");
 const btnVoltar = document.getElementById("btn-voltar");
 
-btnSim.addEventListener("click", function () {
-  if (!jaTirou(pessoaAtual)) {
-    const amigo = escolherAmigo(pessoaAtual);
 
-    if (amigo === null) {
-      alert("Não foi possível sortear. Tente refazer o sorteio.");
+btnSim.addEventListener("click", async function () {
+  if (!jaTirou(pessoaAtual)) {
+    const resultado = await sortearNoServidor(pessoaAtual);
+
+    if (resultado.erro) {
+      alert(resultado.erro);
       return;
     }
 
-    estado.pares[pessoaAtual] = amigo;
-    salvarEstado();
+    estado.amigos[pessoaAtual] = resultado.amigo;
   }
 
   mostrarRevelacao();
 });
-
 
 btnVoltar.addEventListener("click", function () {
   pessoaAtual = "";

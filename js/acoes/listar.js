@@ -1,10 +1,22 @@
+import { estado } from "../armazenamento.js";
+import { revelarAmigoSecreto } from "./revelar.js";
+
 const grade = document.getElementById("grade");
 const progresso = document.getElementById("progresso");
 const avisoFim = document.getElementById("aviso-fim");
 const nomeConfirmar = document.getElementById("nome-confirmar");
 
+function jaTirou(nome) {
+  return Boolean(estado.jaSorteou && estado.jaSorteou[nome]);
+}
 
-function desenharGrade() {
+function contarQuemTirou() {
+  return estado.participantes.filter(function (nome) {
+    return jaTirou(nome);
+  }).length;
+}
+
+export function desenharGrade() {
   grade.innerHTML = "";
 
   for (let i = 0; i < estado.participantes.length; i++) {
@@ -27,20 +39,31 @@ function desenharGrade() {
   progresso.textContent =
     total + " de " + estado.participantes.length + " já tiraram";
 
-  if (total === estado.participantes.length) {
-    avisoFim.hidden = false;
-  } else {
-    avisoFim.hidden = true;
-  }
+  avisoFim.hidden = total !== estado.participantes.length;
 }
 
+grade.addEventListener("click", async function (evento) {
+  const botao = evento.target.closest("[data-nome]");
+  if (!botao) return;
 
-grade.addEventListener("click", function (evento) {
-  const nome = evento.target.dataset.nome;
-
-  if (nome !== undefined) {
+  const nome = botao.dataset.nome;
+  if (typeof pessoaAtual !== "undefined") {
     pessoaAtual = nome;
-    nomeConfirmar.textContent = nome;
+  }
+
+  if (jaTirou(nome)) {
+    await revelarAmigoSecreto({
+      nome: nome,
+      protegido: Boolean(estado.protegido && estado.protegido[nome]),
+    });
+    return;
+  }
+
+  nomeConfirmar.textContent = nome;
+  if (
+    typeof mostrarTela === "function" &&
+    typeof telaConfirmar !== "undefined"
+  ) {
     mostrarTela(telaConfirmar);
   }
 });

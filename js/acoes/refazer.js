@@ -25,14 +25,11 @@ btnRefazer.addEventListener("click", async function () {
 
   cancelarRefazer();
 
-  const quem = window.prompt("Digite o seu nome para confirmar:");
-  if (quem === null) return;
-
-  const pin = window.prompt("Digite o seu PIN de 4 dígitos:");
-  if (pin === null) return;
+  const senha = window.prompt("Digite a senha de administrador:");
+  if (senha === null) return;
 
   try {
-    await refazerNoServidor(quem.trim(), pin.trim());
+    await refazerNoServidor(senha);
     await carregarEstado();
     desenharGrade();
     mostrarTela(telaLista);
@@ -40,4 +37,3 @@ btnRefazer.addEventListener("click", async function () {
     window.alert(erro.message);
   }
 });
-

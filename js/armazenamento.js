@@ -64,11 +64,11 @@ export async function solicitarRevelacao(nome, pin) {
   return dados;
 }
 
-export async function refazerNoServidor(quem, pin) {
+export async function refazerNoServidor(senha) {
   const resposta = await fetch("/api/refazer", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ quem, pin }),
+    body: JSON.stringify({ senha: senha }),
   });
 
   const dados = await resposta.json();

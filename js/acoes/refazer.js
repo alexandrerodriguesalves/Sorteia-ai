@@ -1,3 +1,7 @@
+import { carregarEstado, refazerNoServidor } from "../armazenamento.js";
+import { desenharGrade } from "./listar.js";
+import { mostrarTela, telaLista } from "../telas.js";
+
 const btnRefazer = document.getElementById("btn-refazer");
 
 let aguardandoConfirmacao = false;
@@ -10,7 +14,6 @@ function cancelarRefazer() {
   btnRefazer.classList.remove("confirmar");
 }
 
-
 btnRefazer.addEventListener("click", async function () {
   if (aguardandoConfirmacao === false) {
     aguardandoConfirmacao = true;
@@ -21,8 +24,20 @@ btnRefazer.addEventListener("click", async function () {
   }
 
   cancelarRefazer();
-  await refazerNoServidor();
-  await carregarEstado();
-  desenharGrade();
-  mostrarTela(telaLista);
+
+  const quem = window.prompt("Digite o seu nome para confirmar:");
+  if (quem === null) return;
+
+  const pin = window.prompt("Digite o seu PIN de 4 dígitos:");
+  if (pin === null) return;
+
+  try {
+    await refazerNoServidor(quem.trim(), pin.trim());
+    await carregarEstado();
+    desenharGrade();
+    mostrarTela(telaLista);
+  } catch (erro) {
+    window.alert(erro.message);
+  }
 });
+

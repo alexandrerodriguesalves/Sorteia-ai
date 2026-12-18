@@ -64,8 +64,13 @@ export async function solicitarRevelacao(nome, pin) {
   return dados;
 }
 
-export async function refazerNoServidor() {
-  const resposta = await fetch("/api/refazer", { method: "POST" });
+export async function refazerNoServidor(quem, pin) {
+  const resposta = await fetch("/api/refazer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quem, pin }),
+  });
+
   const dados = await resposta.json();
 
   if (!resposta.ok) {

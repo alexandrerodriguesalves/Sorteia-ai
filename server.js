@@ -1,9 +1,9 @@
-﻿require("dotenv").config();
+require("dotenv").config();
 
 const express = require("express");
 const { Pool } = require("pg");
 const path = require("path");
-
+const crypto = require("node:crypto");
 
 const PARTICIPANTES = [
   "Alex",
@@ -35,9 +35,34 @@ app.get("/", function (req, res) {
 app.use("/css", express.static(path.join(__dirname, "css")));
 app.use("/js", express.static(path.join(__dirname, "js")));
 
+function gerarHashPin(pin) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const hash = crypto.scryptSync(String(pin), salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+function verificarPin(pin, hashSalvo) {
+  if (!hashSalvo || !pin) return false;
+  const [salt, hashOriginal] = hashSalvo.split(":");
+  if (!salt || !hashOriginal) return false;
+
+  const hashTentativa = crypto.scryptSync(String(pin), salt, 64);
+  const originalBuffer = Buffer.from(hashOriginal, "hex");
+
+  if (hashTentativa.length !== originalBuffer.length) return false;
+  return crypto.timingSafeEqual(hashTentativa, originalBuffer);
+}
+
+function pinValido(pin) {
+  return typeof pin === "string" && /^\d{4}$/.test(pin.trim());
+}
+
 async function iniciarBanco() {
   await pool.query(
-    "CREATE TABLE IF NOT EXISTS participantes (nome TEXT PRIMARY KEY, amigo TEXT)",
+    "CREATE TABLE IF NOT EXISTS participantes (nome TEXT PRIMARY KEY, amigo TEXT, pin_hash TEXT)",
+  );
+  await pool.query(
+    "ALTER TABLE participantes ADD COLUMN IF NOT EXISTS pin_hash TEXT",
   );
 
   for (let i = 0; i < PARTICIPANTES.length; i++) {
@@ -52,7 +77,6 @@ function podeTirar(quem, alvo) {
   const bloqueados = RESTRICOES[quem] || [];
   return quem !== alvo && bloqueados.indexOf(alvo) === -1;
 }
-
 
 function temSolucao(faltam, alvos) {
   if (faltam.length === 0) {
@@ -77,7 +101,6 @@ function temSolucao(faltam, alvos) {
   return false;
 }
 
-
 function embaralhar(lista) {
   const copia = lista.slice();
 
@@ -91,16 +114,26 @@ function embaralhar(lista) {
   return copia;
 }
 
+
 app.get("/api/estado", async function (req, res) {
   try {
-    const resultado = await pool.query("SELECT nome, amigo FROM participantes");
-    const amigos = {};
+    const resultado = await pool.query(
+      "SELECT nome, amigo, pin_hash FROM participantes",
+    );
+    const jaSorteou = {};
+    const protegido = {};
 
     for (let i = 0; i < resultado.rows.length; i++) {
-      amigos[resultado.rows[i].nome] = resultado.rows[i].amigo;
+      const row = resultado.rows[i];
+      jaSorteou[row.nome] = row.amigo !== null;
+      protegido[row.nome] = Boolean(row.pin_hash);
     }
 
-    res.json({ participantes: PARTICIPANTES, amigos: amigos });
+    res.json({
+      participantes: PARTICIPANTES,
+      jaSorteou: jaSorteou,
+      protegido: protegido,
+    });
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ erro: "Erro ao ler o banco." });
@@ -109,10 +142,17 @@ app.get("/api/estado", async function (req, res) {
 
 
 app.post("/api/sortear", async function (req, res) {
-  const quem = req.body.quem;
+  const quem = String(req.body?.quem || "").trim();
+  const pin = String(req.body?.pin || "").trim();
 
   if (PARTICIPANTES.indexOf(quem) === -1) {
-    return res.status(400).json({ erro: "Nome inv├ílido." });
+    return res.status(400).json({ erro: "Nome inválido." });
+  }
+
+  if (!pinValido(pin)) {
+    return res
+      .status(400)
+      .json({ erro: "Informe um PIN numérico de 4 dígitos." });
   }
 
   const cliente = await pool.connect();
@@ -120,28 +160,48 @@ app.post("/api/sortear", async function (req, res) {
   try {
     await cliente.query("BEGIN");
 
-
     const resultado = await cliente.query(
-      "SELECT nome, amigo FROM participantes FOR UPDATE",
+      "SELECT nome, amigo, pin_hash FROM participantes FOR UPDATE",
     );
 
     const amigos = {};
+    const hashes = {};
     const jaTirados = [];
 
     for (let i = 0; i < resultado.rows.length; i++) {
-      amigos[resultado.rows[i].nome] = resultado.rows[i].amigo;
+      const row = resultado.rows[i];
+      amigos[row.nome] = row.amigo;
+      hashes[row.nome] = row.pin_hash;
 
-      if (resultado.rows[i].amigo !== null) {
-        jaTirados.push(resultado.rows[i].amigo);
+      if (row.amigo !== null) {
+        jaTirados.push(row.amigo);
       }
     }
 
-  
+    
     if (amigos[quem] !== null) {
+      if (hashes[quem] && !verificarPin(pin, hashes[quem])) {
+        await cliente.query("ROLLBACK");
+        return res.status(401).json({ erro: "PIN incorreto." });
+      }
+
+      if (!hashes[quem]) {
+        const novoHash = gerarHashPin(pin);
+        await cliente.query(
+          "UPDATE participantes SET pin_hash = $1 WHERE nome = $2",
+          [novoHash, quem],
+        );
+      }
+
       await cliente.query("COMMIT");
       return res.json({ amigo: amigos[quem] });
     }
 
+    
+    if (hashes[quem] && !verificarPin(pin, hashes[quem])) {
+      await cliente.query("ROLLBACK");
+      return res.status(401).json({ erro: "PIN incorreto." });
+    }
 
     const faltamTirar = PARTICIPANTES.filter(function (n) {
       return n !== quem && amigos[n] === null;
@@ -172,17 +232,19 @@ app.post("/api/sortear", async function (req, res) {
     if (escolhido === null) {
       await cliente.query("ROLLBACK");
       return res.status(409).json({
-        erro: "N├úo foi poss├¡vel sortear. Pe├ºa para refazer o sorteio.",
+        erro: "Não foi possível sortear. Peça para refazer o sorteio.",
       });
     }
 
-    await cliente.query("UPDATE participantes SET amigo = $1 WHERE nome = $2", [
-      escolhido,
-      quem,
-    ]);
+    const pinHashFinal = hashes[quem] || gerarHashPin(pin);
+
+    await cliente.query(
+      "UPDATE participantes SET amigo = $1, pin_hash = $2 WHERE nome = $3",
+      [escolhido, pinHashFinal, quem],
+    );
     await cliente.query("COMMIT");
 
-    res.json({ amigo: escolhido });
+    res.json({ amigo: escolhido, pinCriado: !hashes[quem] });
   } catch (erro) {
     await cliente.query("ROLLBACK");
     console.error(erro);
@@ -192,9 +254,83 @@ app.post("/api/sortear", async function (req, res) {
   }
 });
 
-app.post("/api/refazer", async function (req, res) {
+app.post("/api/revelar", async function (req, res) {
+  const nome = String(req.body?.nome || "").trim();
+  const pin = String(req.body?.pin || "").trim();
+
+  if (PARTICIPANTES.indexOf(nome) === -1) {
+    return res.status(400).json({ erro: "Participante inválido." });
+  }
+
+  if (!pinValido(pin)) {
+    return res
+      .status(400)
+      .json({ erro: "Informe um PIN numérico de 4 dígitos." });
+  }
+
   try {
-    await pool.query("UPDATE participantes SET amigo = NULL");
+    const { rows } = await pool.query(
+      "SELECT nome, amigo, pin_hash FROM participantes WHERE nome = $1",
+      [nome],
+    );
+
+    const participante = rows[0];
+    if (!participante) {
+      return res.status(404).json({ erro: "Participante não encontrado." });
+    }
+
+    if (!participante.amigo) {
+      return res
+        .status(400)
+        .json({ erro: "Esse participante ainda não realizou o sorteio." });
+    }
+
+    if (!participante.pin_hash) {
+      const novoHash = gerarHashPin(pin);
+      await pool.query(
+        "UPDATE participantes SET pin_hash = $1 WHERE nome = $2",
+        [novoHash, nome],
+      );
+      return res.json({
+        nome: participante.nome,
+        amigo: participante.amigo,
+        pinCriado: true,
+      });
+    }
+
+    if (!verificarPin(pin, participante.pin_hash)) {
+      return res.status(401).json({ erro: "PIN incorreto." });
+    }
+
+    return res.json({
+      nome: participante.nome,
+      amigo: participante.amigo,
+      pinCriado: false,
+    });
+  } catch (err) {
+    console.error("Erro ao revelar amigo secreto:", err);
+    return res
+      .status(500)
+      .json({ erro: "Erro interno ao consultar o sorteio." });
+  }
+});
+
+app.post("/api/refazer", async function (req, res) {
+  var senhaAdmin = process.env.ADMIN_SENHA;
+  var senha = String(req.body?.senha || "");
+
+  if (!senhaAdmin) {
+    return res
+      .status(500)
+      .json({ erro: "ADMIN_SENHA não configurada no servidor." });
+  }
+
+  if (senha !== senhaAdmin) {
+    return res.status(401).json({ erro: "Senha de administrador incorreta." });
+  }
+
+  try {
+    await pool.query("UPDATE participantes SET amigo = NULL, pin_hash = NULL");
     res.json({ ok: true });
   } catch (erro) {
     console.error(erro);
